@@ -337,7 +337,7 @@ resource "aws_autoscaling_group" "bastion_auto_scaling_group" {
   ]
 
   dynamic "tag" {
-    for_each = var.tags
+    for_each = { for key, value in var.tags : key => value if key != "Name" }
 
     content {
       key                 = tag.key
@@ -356,11 +356,6 @@ resource "aws_autoscaling_group" "bastion_auto_scaling_group" {
     strategy = "Rolling"
   }
 
-  tag {
-    key                 = "Name"
-    value               = "ASG-${local.name_prefix}"
-    propagate_at_launch = true
-  }
   lifecycle {
     create_before_destroy = true
   }
